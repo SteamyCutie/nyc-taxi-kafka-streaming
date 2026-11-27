@@ -20,9 +20,12 @@ def main():
         page = browser.new_page(viewport={"width": 1600, "height": 1150}, device_scale_factor=1)
         page.context.add_cookies([{"name": "metabase.SESSION", "value": session, "url": BASE}])
         page.goto(f"{BASE}/dashboard/{dash_id}#refresh=60&fullscreen", wait_until="domcontentloaded")
+        print("Dashboard URL", page.url, flush=True)
         for name, *_ in CHARTS:
             page.get_by_text(name, exact=True).last.wait_for(timeout=90000)
-        page.wait_for_function("""() => document.querySelectorAll('canvas, .dc-chart svg, .echarts-for-react svg, svg.recharts-surface, [data-zr-dom-id]').length >= 3""", timeout=90000)
+        page.wait_for_function("""() => [...document.querySelectorAll('[data-testid="dashcard"]')].filter(
+            card => [...card.querySelectorAll('canvas, svg')].some(el => el.getBoundingClientRect().width > 120)
+        ).length === 3""", timeout=90000)
         page.wait_for_timeout(1800)
         page.screenshot(path=str(target / "taxi-activity.png"), full_page=True)
         page.get_by_text("Trip distance distribution", exact=True).last.locator(

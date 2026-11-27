@@ -14,7 +14,7 @@ flowchart LR
 
 ## Local quick start
 
-Requires Docker Compose v2 and Python 3.10+ on the host for dashboard provisioning. Run from the repo root. The sample has 720 real trips on January 8, 2024, with 30 pickups sampled from each local hour. This sampling makes replay quick; counts reflect the sample and cannot estimate citywide demand.
+Requires Docker Compose v2 and Python 3.10+ on the host for dashboard provisioning. Run from the repo root. The sample has 720 real trips on January 8, 2024, sampled at evenly spaced row positions across the sorted day. Busy hours contribute more trips. Counts reflect the sample.
 
 ```sh
 docker compose --profile local up -d --wait kafka db metabase
@@ -54,7 +54,7 @@ One consumer owns the warehouse writer lock. Trip insertion, rejection logging a
 
 ## Reproduce and inspect
 
-The [sample builder](scripts/sample.py) takes the January 2024 Yellow Taxi Parquet from the [NYC TLC data portal](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). It selects the first 30 eligible pickups in each hour using deterministic sort keys. To recreate the CSV, mount the monthly file under `data/` and run:
+The [sample builder](scripts/sample.py) takes the January 2024 Yellow Taxi Parquet from the [NYC TLC data portal](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). It sorts eligible pickups by time and trip attributes, then selects 720 evenly spaced rows. To recreate the CSV, mount the monthly file under `data/` and run:
 
 ```sh
 docker compose run --rm app python -m scripts.sample data/yellow_tripdata_2024-01.parquet data/taxi-2024-01-08.csv

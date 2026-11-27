@@ -18,7 +18,9 @@ def main():
                       & (pl.col("tpep_dropoff_datetime") >= pickup))
               .with_columns(pickup.dt.hour().alias("hour"))
               .sort(["hour", "tpep_pickup_datetime", *[c for c in FIELDS if c != "tpep_pickup_datetime"]])
-              .group_by("hour", maintain_order=True).head(30).drop("hour").collect())
+              .drop("hour").collect())
+    # Systematic sample across the sorted day retains the observed shape of demand.
+    sample = sample[[i * len(sample) // 720 for i in range(720)]]
     sample.write_csv(args.csv, datetime_format="%Y-%m-%d %H:%M:%S")
 
 
