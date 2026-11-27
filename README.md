@@ -12,6 +12,10 @@ flowchart LR
   PG --> S[Kafka: trip_summary]
 ```
 
+![Metabase dashboard with hourly trips, average fare by vendor and trip distances](dashboards/screenshots/taxi-activity.png)
+
+The [verified run](https://github.com/SteamyCutie/nyc-taxi-kafka-streaming/actions/runs/46035830121) produced [45 hourly vendor summaries](data/summary.parquet) from 720 distinct trips. A [close-up of the distance histogram](dashboards/screenshots/trip-distance.png) shows the distribution by mile.
+
 ## Local quick start
 
 Requires Docker Compose v2 and Python 3.10+ on the host for dashboard provisioning. Run from the repo root. The sample has 720 real trips on January 8, 2024, sampled at evenly spaced row positions across the sorted day. Busy hours contribute more trips. Counts reflect the sample.
