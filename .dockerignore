@@ -1,0 +1,7 @@
+.git
+.venv
+.env
+config/client.properties
+data/output
+dashboards/screenshots
+**/__pycache__

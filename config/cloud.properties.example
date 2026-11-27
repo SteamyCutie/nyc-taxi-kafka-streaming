@@ -1,0 +1,6 @@
+# Copy to config/client.properties. Use your Kafka cluster's client credentials.
+bootstrap.servers=YOUR_CLUSTER.confluent.cloud:9092
+security.protocol=SASL_SSL
+sasl.mechanisms=PLAIN
+sasl.username=YOUR_KAFKA_API_KEY
+sasl.password=YOUR_KAFKA_API_SECRET

@@ -1,0 +1,39 @@
+name: Verify taxi stream and dashboard
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start local stack
+        run: |
+          docker compose --profile local up -d kafka db metabase
+          docker compose build app
+          docker compose --profile local up --wait kafka db
+      - name: Test event validation
+        run: docker compose run --rm app python -m unittest discover -s tests -v
+      - name: Replay the historical CSV twice and add one malformed record
+        run: |
+          docker compose run --rm app python -m stream
+          for pass in 1 2; do
+            docker compose run --rm app python -m producers.nyc_taxi_producer data/taxi-2024-01-08.csv --rate 0
+          done
+          docker compose run --rm app python -c 'from stream import Publisher; p=Publisher(); p.send("taxi_trips","bad",{}); p.flush()'
+          docker compose run --rm app python -m consumers.polars_consumer --batch-size 101 --idle-exit 5
+          docker compose run --rm app python -m consumers.polars_consumer --group replay-verification --idle-exit 5
+          docker compose run --rm app python -m scripts.verify
+      - name: Render Metabase dashboard
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m dashboards.capture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-taxi-dashboard
+          path: |
+            dashboards/screenshots/*.png
+            data/output/summary.parquet
+      - if: failure()
+        run: docker compose logs --tail=60 db kafka metabase
